@@ -13,7 +13,6 @@ static Acao tomar_decisao(const Bot *bot, const Bot *oponente, Historico hist_bo
     }
 
     if(oponente->energia == 0){
-        
         if(bot->energia >= 1){
             if(hist_oponente[turno-1] == DEFESA){
                 if(oponente->contra_ataques == 0){
@@ -30,13 +29,13 @@ static Acao tomar_decisao(const Bot *bot, const Bot *oponente, Historico hist_bo
         }
     } 
     if(oponente->energia >= 1){
-        if(bot->contra_ataques > 0) return CONTRA_ATAQUE;
         if(bot->vida < 3){
+            if(hist_bot[turno-1] != DEFESA) return DEFESA;
             if(bot->curas > 0){
                 return CURA;
             }
-            if(hist_bot[turno-1] != DEFESA) return DEFESA;
         }
+        if(bot->contra_ataques > 0) return CONTRA_ATAQUE;
     }        
 
     return RECARGA;
