@@ -27,11 +27,16 @@ static Acao tomar_decisao(const Bot *bot, const Bot *oponente, Historico hist_bo
                 }
                 return RECARGA;
             }
-            else return RECARGA;
         }
     } 
     if(oponente->energia >= 1){
         if(bot->contra_ataques > 0) return CONTRA_ATAQUE;
+        if(bot->vida < 3){
+            if(bot->curas > 0){
+                return CURA;
+            }
+            if(hist_bot[turno-1] != DEFESA) return DEFESA;
+        }
     }        
 
     return RECARGA;
