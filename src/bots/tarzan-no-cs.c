@@ -1,7 +1,16 @@
 #include "bots.h"
 
 static Acao tomar_decisao(const Bot *bot, const Bot *oponente, Historico hist_bot, Historico hist_oponente, unsigned short int turno) {
-	if(turno < 2) return RECARGA;
+	if(turno == 0) return RECARGA;
+    if(bot->energia >= 2){
+        if(bot->vida < 3){
+            if(bot->curas > 0){
+                return CURA;
+            }
+            if(hist_bot[turno-1] != DEFESA) return DEFESA;
+        }
+        return ATAQUE_PESADO;
+    }
 
     if(oponente->energia == 0){
         
