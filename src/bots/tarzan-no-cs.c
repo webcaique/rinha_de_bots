@@ -5,36 +5,6 @@
 #define MAX_LIFE 3
 #define MAX_CA 3
 
-char * word(int n) {
-    switch (n)
-    {
-    case 0:
-        return "RECARGA";
-        break;
-    case 1:
-        return "ATAQUE";
-        break;
-    case 2:
-        return "ATAQUE_PESADO";
-        break;
-    case 3:
-        return "DEFESA";
-        break;
-    case 4:
-        return "CURA";
-        break;
-    case 5:
-        return "CONTRA_ATAQUE";
-        break;
-    case 6:
-        return "VACILO";
-        break;
-    default:
-        return "";
-        break;
-    }
-}
-
 static int contar_acoes(const Historico hist, unsigned short int turno, Acao acao, int window) {
     int count = 0, start = turno - window;
     if (start < 0) start = 0;
@@ -47,20 +17,14 @@ static int contar_acoes(const Historico hist, unsigned short int turno, Acao aca
 }
 
 static Acao tomar_decisao(const Bot *bot, const Bot *oponente, Historico hist_bot, Historico hist_oponente, unsigned short int turno) {
-	if (turno == 0) {
-        // printf("\n///////////\n");
+	if (turno == 0) 
         return RECARGA;
-    }
-    // else {
-    //     printf("TURNO: %d | ACAO BOT: %s | ACAO OP: %s |\n", turno, word(hist_bot[turno-1]), word(hist_oponente[turno-1]));
-    //     printf("         | VIDA BOT: %d | VIDA OP: %d |\n\n", bot->vida, oponente->vida);
-    // }
 
-    int spanAtaques = 3;
+    int SPAN_ATAQUES = 3;
 
     double score;
     int oponenteDefesas = contar_acoes(hist_oponente, turno, DEFESA, 3);
-    int oponenteAtaques = contar_acoes(hist_oponente, turno, ATAQUE, spanAtaques) + contar_acoes(hist_oponente, turno, ATAQUE_PESADO, spanAtaques);
+    int oponenteAtaques = contar_acoes(hist_oponente, turno, ATAQUE, SPAN_ATAQUES) + contar_acoes(hist_oponente, turno, ATAQUE_PESADO, SPAN_ATAQUES);
 
     int random = rand() % 100;
 
@@ -72,7 +36,7 @@ static Acao tomar_decisao(const Bot *bot, const Bot *oponente, Historico hist_bo
 
     //Estágio 2: ofensivo
     if (bot->energia >= 2) {
-        int wEnergiaBot = 10;
+        int wEnergiaBot = 12;
         int wVidaOponente = 25;
         int wContraAtaquesOponente = -30;
 
@@ -95,15 +59,15 @@ static Acao tomar_decisao(const Bot *bot, const Bot *oponente, Historico hist_bo
     // Estágio 3: defensivo
     if (oponente->energia >= 1) {
         int wEnergiaOponente = 25;
-        int wVidaOponente = -20;
-        int wAtaquesInimigo = 15;
+        int wVidaOponente = -35;
+        int wAtaquesInimigo = 35;
 
         score = 25;
 
         score += oponente->energia * wEnergiaOponente;
         score += oponenteAtaques * wAtaquesInimigo;
         score += (MAX_LIFE - oponente->vida) * wVidaOponente;
-        if (turno == 1) score -= 20;
+        if (turno == 1) score -= 50;
 
         if (random < score) {
             if (!valida_acao(CONTRA_ATAQUE, bot, hist_bot, turno)) 

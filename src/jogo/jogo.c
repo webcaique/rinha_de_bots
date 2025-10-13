@@ -4,6 +4,72 @@
 #include <stdio.h>
 #include <time.h>
 
+static char * wAcao(int n) {
+    switch (n) {
+      case 0:
+          return "RECARGA";
+          break;
+      case 1:
+          return "ATAQUE";
+          break;
+      case 2:
+          return "ATAQUE_PESADO";
+          break;
+      case 3:
+          return "DEFESA";
+          break;
+      case 4:
+          return "CURA";
+          break;
+      case 5:
+          return "CONTRA_ATAQUE";
+          break;
+      case 6:
+          return "VACILO";
+          break;
+      default:
+          return "";
+          break;
+    }
+}
+
+static char * wEstado(int n) {
+    switch (n) {
+      case 0:
+          return "INACABADO";
+          break;
+      case 1:
+          return "BOT1_VENCEU";
+          break;
+      case 2:
+          return "BOT2_VENCEU";
+          break;
+      case 3:
+          return "AMBOS_MORRERAM";
+          break;
+      case 4:
+          return "EXCESSO_TURNOS";
+          break;
+      default:
+          return "";
+          break;
+    }
+}
+
+// #define DEBUG
+
+static void debug_turno(Bot * bot, Bot * oponente, Historico hist_bot, Historico hist_oponente, unsigned short int turno, EstadoConfronto estado) {
+  if (turno == 0) 
+    printf("\n-------------------------------------\n");
+
+  printf("TURNO: %02d\n", turno);
+  printf("| ACAO %-20s: %13s | VIDA: %02d | ENERGIA: %02d |\n", bot->nome, wAcao(hist_bot[turno]), bot->vida, bot->energia);
+  printf("| ACAO %-20s: %13s | VIDA: %02d | ENERGIA: %02d |\n\n", oponente->nome, wAcao(hist_oponente[turno]), oponente->vida, oponente->energia);
+  
+  if (estado != INACABADO) 
+    printf("ESTADO: %s", wEstado(estado));
+}
+
 Estatistica inicia_simulacao(Bot **bots, size_t num_bots) {
   Estatistica estatisticas;
   inicializa_estatisticas(&estatisticas);
@@ -136,12 +202,17 @@ ResultadoTurno simula_turno(Bot *bot1, Bot *bot2, Historico hist_bot1,
    *********************************************************/
   realiza_acao(bot1, acao_bot1, bot2, acao_bot2);
   realiza_acao(bot2, acao_bot2, bot1, acao_bot1);
-
+  
   /**********************************************************
    * Checando as condições padrão de término de confronto. O
    * confronto apenas continua se o resultado for INACABADO
    *********************************************************/
   resultado_turno.estado_confronto = estado_confronto(bot1->vida, bot2->vida);
+
+  #ifdef DEBUG
+   debug_turno(bot1, bot2, hist_bot1, hist_bot2, turno, estado_confronto(bot1->vida, bot2->vida));
+  #endif
+
   return resultado_turno;
 }
 
