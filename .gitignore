@@ -56,3 +56,5 @@ dkms.conf
 rinha_de_bots
 stats_gerais.txt
 *.csv
+
+.vscode
