@@ -9,8 +9,8 @@ static int contar_acoes(const Historico hist, unsigned short int turno, Acao aca
     int count = 0, start = turno - window;
     if (start < 0) start = 0;
 
-    for (int i = start; i < turno; ++i) {
-        if (hist[i] == acao) ++count;
+    for (int i = start; i < turno; i++) {
+        if (hist[i] == acao) count++;
     }
 
     return count;
@@ -20,10 +20,11 @@ static Acao tomar_decisao(const Bot *bot, const Bot *oponente, Historico hist_bo
 	if (turno == 0) 
         return RECARGA;
 
+    double score;
     int SPAN_ATAQUES = 3;
 
-    double score;
     int oponenteDefesas = contar_acoes(hist_oponente, turno, DEFESA, 3);
+    int oponenteContraAtaques = contar_acoes(hist_oponente, turno, CONTRA_ATAQUE, 3);
     int oponenteAtaques = contar_acoes(hist_oponente, turno, ATAQUE, SPAN_ATAQUES) + contar_acoes(hist_oponente, turno, ATAQUE_PESADO, SPAN_ATAQUES);
     int oponenteRecargas = contar_acoes(hist_oponente, turno, RECARGA, 5);
 
@@ -40,12 +41,14 @@ static Acao tomar_decisao(const Bot *bot, const Bot *oponente, Historico hist_bo
         int wEnergiaBot = 14;
         int wVidaOponente = 25;
         int wContraAtaquesOponente = -30;
+        int wHistContraAtaquesOponente = -20;
 
         score = 0;
 
         score += bot->energia * wEnergiaBot;
         score += (MAX_LIFE - oponente->vida + 1) * wVidaOponente * (oponente->vida < 3);
         score += oponente->contra_ataques * wContraAtaquesOponente;
+        score += oponenteContraAtaques * wHistContraAtaquesOponente;
         if (oponente->energia == 0) score += 20;
         if (oponenteRecargas >= 3) score += 30;
         if (oponenteDefesas == 2) score *= 1.5;
@@ -66,7 +69,7 @@ static Acao tomar_decisao(const Bot *bot, const Bot *oponente, Historico hist_bo
 
         score = 25;
 
-        score += oponente->energia * wEnergiaOponente;
+        score += oponente->energia * wEnergiaOponente * (oponente->energia > 1);
         score += oponenteAtaques * wAtaquesInimigo;
         score += (MAX_LIFE - oponente->vida) * wVidaOponente;
         if (turno == 1) score -= 50;
@@ -74,11 +77,16 @@ static Acao tomar_decisao(const Bot *bot, const Bot *oponente, Historico hist_bo
         if (random < score) {
             if (!valida_acao(CONTRA_ATAQUE, bot, hist_bot, turno)) 
                 return CONTRA_ATAQUE;
+        }
+
+        score += (oponente->energia == 1) * wEnergiaOponente;
+
+        if (random < score) {
             if (!valida_acao(DEFESA, bot, hist_bot, turno)) 
                 return DEFESA;
         }
-    }        
-
+    }
+        
     return RECARGA;
 }
 
@@ -93,5 +101,5 @@ static void __attribute__((constructor)) registrar_bot(void) {
 	 * inicializa_bot(&bot, "Crododilo Bombardilo", "Hype - Eventos", (FuncaoDecisao)&tomar_decisao);
 	 * Exceto por isso, não mexa nesta linha.
 	 *********************************************************/
-    inicializa_bot(&bot, "Capitao Nascimento", "Tarzan no CS", (FuncaoDecisao)&tomar_decisao);
+    inicializa_bot(&bot, "Capitão Nascimento", "Tarzan no CS", (FuncaoDecisao)&tomar_decisao);
 }

@@ -4,27 +4,27 @@
 #include <stdio.h>
 #include <time.h>
 
-static char * wAcao(int n) {
-    switch (n) {
-      case 0:
+static char * wAcao(Acao acao) {
+    switch (acao) {
+      case RECARGA:
           return "RECARGA";
           break;
-      case 1:
+      case ATAQUE:
           return "ATAQUE";
           break;
-      case 2:
+      case ATAQUE_PESADO:
           return "ATAQUE_PESADO";
           break;
-      case 3:
+      case DEFESA:
           return "DEFESA";
           break;
-      case 4:
+      case CURA:
           return "CURA";
           break;
-      case 5:
+      case CONTRA_ATAQUE:
           return "CONTRA_ATAQUE";
           break;
-      case 6:
+      case VACILO:
           return "VACILO";
           break;
       default:
@@ -33,21 +33,21 @@ static char * wAcao(int n) {
     }
 }
 
-static char * wEstado(int n) {
-    switch (n) {
-      case 0:
+static char * wEstado(EstadoConfronto estado) {
+    switch (estado) {
+      case INACABADO:
           return "INACABADO";
           break;
-      case 1:
+      case BOT1_VENCEU:
           return "BOT1_VENCEU";
           break;
-      case 2:
+      case BOT2_VENCEU:
           return "BOT2_VENCEU";
           break;
-      case 3:
+      case AMBOS_MORRERAM:
           return "AMBOS_MORRERAM";
           break;
-      case 4:
+      case EXCESSO_TURNOS:
           return "EXCESSO_TURNOS";
           break;
       default:
@@ -58,13 +58,13 @@ static char * wEstado(int n) {
 
 // #define DEBUG
 
-static void debug_turno(Bot * bot, Bot * oponente, Historico hist_bot, Historico hist_oponente, unsigned short int turno, EstadoConfronto estado) {
+static void debug_turno(Bot * bot, Bot * oponente, Acao acao_bot, Acao acao_oponente, unsigned short int turno, EstadoConfronto estado) {
   if (turno == 0) 
     printf("\n-------------------------------------\n");
 
   printf("TURNO: %02d\n", turno);
-  printf("| ACAO %-20s: %13s | VIDA: %02d | ENERGIA: %02d |\n", bot->nome, wAcao(hist_bot[turno]), bot->vida, bot->energia);
-  printf("| ACAO %-20s: %13s | VIDA: %02d | ENERGIA: %02d |\n\n", oponente->nome, wAcao(hist_oponente[turno]), oponente->vida, oponente->energia);
+  printf("| ACAO %-20s: %13s | VIDA: %02d | ENERGIA: %02d |\n", bot->nome, wAcao(acao_bot), bot->vida, bot->energia);
+  printf("| ACAO %-20s: %13s | VIDA: %02d | ENERGIA: %02d |\n\n", oponente->nome, wAcao(acao_oponente), oponente->vida, oponente->energia);
   
   if (estado != INACABADO) 
     printf("ESTADO: %s", wEstado(estado));
@@ -200,6 +200,7 @@ ResultadoTurno simula_turno(Bot *bot1, Bot *bot2, Historico hist_bot1,
    * Aplicando os efeitos correspondentes às ações de cada
    * bot, a ordem não é relevante
    *********************************************************/
+
   realiza_acao(bot1, acao_bot1, bot2, acao_bot2);
   realiza_acao(bot2, acao_bot2, bot1, acao_bot1);
   
@@ -210,7 +211,7 @@ ResultadoTurno simula_turno(Bot *bot1, Bot *bot2, Historico hist_bot1,
   resultado_turno.estado_confronto = estado_confronto(bot1->vida, bot2->vida);
 
   #ifdef DEBUG
-   debug_turno(bot1, bot2, hist_bot1, hist_bot2, turno, estado_confronto(bot1->vida, bot2->vida));
+   debug_turno(bot1, bot2, acao_bot1, acao_bot2, turno, estado_confronto(bot1->vida, bot2->vida));
   #endif
 
   return resultado_turno;
