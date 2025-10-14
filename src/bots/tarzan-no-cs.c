@@ -25,6 +25,7 @@ static Acao tomar_decisao(const Bot *bot, const Bot *oponente, Historico hist_bo
     double score;
     int oponenteDefesas = contar_acoes(hist_oponente, turno, DEFESA, 3);
     int oponenteAtaques = contar_acoes(hist_oponente, turno, ATAQUE, SPAN_ATAQUES) + contar_acoes(hist_oponente, turno, ATAQUE_PESADO, SPAN_ATAQUES);
+    int oponenteRecargas = contar_acoes(hist_oponente, turno, RECARGA, 5);
 
     int random = rand() % 100;
 
@@ -36,16 +37,17 @@ static Acao tomar_decisao(const Bot *bot, const Bot *oponente, Historico hist_bo
 
     //Estágio 2: ofensivo
     if (bot->energia >= 2) {
-        int wEnergiaBot = 12;
+        int wEnergiaBot = 14;
         int wVidaOponente = 25;
         int wContraAtaquesOponente = -30;
 
         score = 0;
 
         score += bot->energia * wEnergiaBot;
-        score += (MAX_LIFE - oponente->vida + 1) * wVidaOponente;
+        score += (MAX_LIFE - oponente->vida + 1) * wVidaOponente * (oponente->vida < 3);
         score += oponente->contra_ataques * wContraAtaquesOponente;
         if (oponente->energia == 0) score += 20;
+        if (oponenteRecargas >= 3) score += 30;
         if (oponenteDefesas == 2) score *= 1.5;
 
         if (random < score) {
